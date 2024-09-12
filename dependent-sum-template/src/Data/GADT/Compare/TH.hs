@@ -42,6 +42,7 @@ instance DeriveGEQ t => DeriveGEQ [t] where
 instance DeriveGEQ t => DeriveGEQ (Q t) where
     deriveGEq = (>>= deriveGEq)
 
+geqFunction :: [TyVarBndr BndrVis] -> [Con] -> Q Dec
 geqFunction bndrs cons = funD 'geq
     (  map (geqClause bndrs) cons
     ++  [ clause [wildP, wildP] (normalB [| Nothing |]) []
@@ -49,9 +50,10 @@ geqFunction bndrs cons = funD 'geq
         ]
     )
 
+geqClause :: [TyVarBndr BndrVis] -> Con -> Q Clause
 geqClause bndrs con = do
     let argTypes = argTypesOfCon con
-        needsGEq argType = any ((`occursInType` argType) . nameOfBinder) (bndrs ++ varsBoundInCon con)
+        needsGEq argType = any ((`occursInType` argType) . nameOfBinder) ((void <$> bndrs) ++ (void <$> varsBoundInCon con))
 
         nArgs = length argTypes
     lArgNames <- replicateM nArgs (newName "x")
@@ -116,6 +118,7 @@ instance DeriveGCompare t => DeriveGCompare [t] where
 instance DeriveGCompare t => DeriveGCompare (Q t) where
     deriveGCompare = (>>= deriveGCompare)
 
+gcompareFunction :: [TyVarBndr BndrVis] -> [Con] -> Q Dec
 gcompareFunction boundVars cons
     | null cons = funD 'gcompare [clause [] (normalB [| \x y -> seq x (seq y undefined) |]) []]
     | otherwise = funD 'gcompare (concatMap gcompareClauses cons)
@@ -129,7 +132,7 @@ gcompareFunction boundVars cons
             , clause [wildP, recP conName []] (normalB [| GGT |]) []
             ] where conName = nameOfCon con
 
-        needsGCompare argType con = any ((`occursInType` argType) . nameOfBinder) (boundVars ++ varsBoundInCon con)
+        needsGCompare argType con = any ((`occursInType` argType) . nameOfBinder) ((void <$> boundVars) ++ (void <$> varsBoundInCon con))
 
         -- main clause; using the 'GComparing' monad, compare all arguments to the
         -- constructor recursively, attempting to unify type variables by recursive

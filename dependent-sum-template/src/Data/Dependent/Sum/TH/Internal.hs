@@ -24,7 +24,7 @@ classHeadToParams t = (h, reverse reversedParams)
 -- Invoke the deriver for the given class instance.  We assume that the type
 -- we're deriving for is always the first typeclass parameter, if there are
 -- multiple.
-deriveForDec :: Name -> (Q Type -> Q Type) -> ([TyVarBndr] -> [Con] -> Q Dec) -> Dec -> Q [Dec]
+deriveForDec :: Name -> (Q Type -> Q Type) -> ([TyVarBndr BndrVis] -> [Con] -> Q Dec) -> Dec -> Q [Dec]
 deriveForDec className _ f (InstanceD overlaps cxt classHead decs) = do
     let (givenClassName, firstParam : _) = classHeadToParams classHead
     when (givenClassName /= className) $
@@ -49,11 +49,11 @@ deriveForDec className makeClassHead f (DataInstD dataCxt name tyArgs _ cons _) 
         inst = instanceD (cxt (map return dataCxt)) clhead [dec]
 #if __GLASGOW_HASKELL__ >= 808
         clhead = makeClassHead $ return $ initTy ty
-        bndrs = [PlainTV v | PlainTV v <- maybe [] id tvBndrs]
+        bndrs = [PlainTV v f | PlainTV v f <- maybe [] id tvBndrs]
         initTy (AppT ty _) = ty
 #else
         clhead = makeClassHead $ foldl1 appT (map return $ (ConT name : init tyArgs))
         -- TODO: figure out proper number of family parameters vs instance parameters
         bndrs = [PlainTV v | VarT v <- tail tyArgs ]
 #endif
-        dec = f bndrs cons
+        dec = f ((BndrReq <$) <$> bndrs) cons
