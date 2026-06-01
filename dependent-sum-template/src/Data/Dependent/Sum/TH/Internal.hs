@@ -26,9 +26,9 @@ classHeadToParams t = (h, reverse reversedParams)
 -- we're deriving for is always the first typeclass parameter, if there are
 -- multiple.
 deriveForDec :: Name -> (Q Type -> Q Type) -> ([TyVarBndrSpec] -> [Con] -> Q Dec) -> Dec -> Q [Dec]
-deriveForDec className makeClassHead f dec = deriveForDec' className makeClassHead (f . changeTVFlags specifiedSpec) dec
+deriveForDec = deriveForDec'
 
-deriveForDec' :: Name -> (Q Type -> Q Type) -> ([TyVarBndrUnit] -> [Con] -> Q Dec) -> Dec -> Q [Dec]
+deriveForDec' :: Name -> (Q Type -> Q Type) -> ([TyVarBndrSpec] -> [Con] -> Q Dec) -> Dec -> Q [Dec]
 deriveForDec' className _ f (InstanceD overlaps cxt classHead decs) = do
     let (givenClassName, firstParam : _) = classHeadToParams classHead
     when (givenClassName /= className) $
@@ -37,13 +37,13 @@ deriveForDec' className _ f (InstanceD overlaps cxt classHead decs) = do
     dataTypeInfo <- reify dataTypeName
     case dataTypeInfo of
         TyConI (DataD dataCxt name bndrs _ cons _) -> do
-            dec <- f bndrs cons
+            dec <- f (changeTVFlags specifiedSpec bndrs) cons
             return [InstanceD overlaps cxt classHead [dec]]
         _ -> fail $ "while deriving " ++ show className ++ ": the name of an algebraic data type constructor is required"
 deriveForDec' className makeClassHead f (DataD dataCxt name bndrs _ cons _) = return <$> inst
     where
         inst = instanceD (cxt (map return dataCxt)) (makeClassHead $ conT name) [dec]
-        dec = f bndrs cons
+        dec = f (changeTVFlags specifiedSpec bndrs) cons
 #if __GLASGOW_HASKELL__ >= 808
 deriveForDec' className makeClassHead f (DataInstD dataCxt tvBndrs ty _ cons _) = return <$> inst
 #else
@@ -64,4 +64,4 @@ deriveForDec' className makeClassHead f (DataInstD dataCxt name tyArgs _ cons _)
         -- TODO: figure out proper number of family parameters vs instance parameters
         bndrs = [PlainTV v | VarT v <- tail tyArgs ]
 #endif
-        dec = f bndrs cons
+        dec = f (changeTVFlags specifiedSpec bndrs) cons

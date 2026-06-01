@@ -14,6 +14,7 @@
 {-# LANGUAGE UndecidableInstances #-}
 import Control.Monad
 import Data.Dependent.Sum
+import Data.Kind (Type)
 import Data.Functor.Identity
 import Data.Constraint.Extras.TH
 import Data.GADT.Compare
@@ -22,7 +23,7 @@ import Data.GADT.Show
 import Data.GADT.Show.TH
 import Data.Type.Equality
 
-data MySum :: * -> * where
+data MySum :: Type -> Type where
   MySum_Int :: MySum Int
   MySum_String :: MySum String
 
@@ -35,7 +36,7 @@ deriveGEq ''MySum
 deriveGCompare ''MySum
 deriveArgDict ''MySum
 
-data MyNestedSum :: * -> * where
+data MyNestedSum :: Type -> Type where
   MyNestedSum_MySum :: MySum a -> MyNestedSum a
   MyNestedSum_Int :: Int -> MyNestedSum Int
   MyNestedSum_String :: [Int] -> MyNestedSum String
@@ -130,6 +131,8 @@ data Splort a where
 -- it's something I want to try to automagically support.  It would require actually
 -- matching on sub-constructors, which could get pretty ugly, especially since it may
 -- not even be the case that a finite number of matches would suffice.
+deriveGEqSuperclasses ''Splort
+
 instance GEq Splort where
     geq (Splort (E x1) x2) (Splort (E y1) y2) = do
         Refl <- geq x1 y1
@@ -137,6 +140,8 @@ instance GEq Splort where
         Just Refl
 
 deriving instance Show a => Show (Splort a)
+
+deriveGCompareSuperclasses ''Splort
 
 instance GCompare Splort where
     gcompare (Splort (E x1) x2) (Splort (E y1) y2) =

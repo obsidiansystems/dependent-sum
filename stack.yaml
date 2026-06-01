@@ -1,0 +1,6 @@
+snapshot: nightly-2026-05-27
+extra-deps:
+- some-1.1
+packages:
+- dependent-sum
+- dependent-sum-template

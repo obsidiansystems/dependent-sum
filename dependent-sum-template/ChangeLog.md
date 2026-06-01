@@ -1,5 +1,9 @@
 # Revision history for dependent-sum-template
 
+## 0.2.0.0 - 2026-xx-xx
+
+Upgrade to `some-1.1` and drop support for `GHC < 9.12`.
+
 ## 0.1.1.1 - 2021-12-30
 
 * Fix warning with GHC 9.2 about non-canonical `return`.

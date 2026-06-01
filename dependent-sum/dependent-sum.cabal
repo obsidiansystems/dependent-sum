@@ -1,5 +1,5 @@
 name:                   dependent-sum
-version:                0.7.2.0
+version:                0.8.0.0
 stability:              provisional
 
 cabal-version:          1.22
@@ -24,11 +24,7 @@ description:            A dependent sum is a generalization of a
                         dependent sum types by using your own \"tag\"
                         types.
 
-tested-with:            GHC == 8.0.2,
-                        GHC == 8.2.2,
-                        GHC == 8.4.4,
-                        GHC == 8.6.5,
-                        GHC == 8.8.3
+tested-with:            GHC == 9.12.4
 
 extra-source-files:     ChangeLog.md
                       , examples/*.hs
@@ -45,11 +41,7 @@ Library
                         Data.GADT.Show,
                         Data.Some
   other-extensions:     PatternSynonyms
-  build-depends:        base >= 4.9 && <5
-                      , constraints-extras >= 0.2 && < 0.5
-
-  -- tight bounds, so re-exported API is versioned properly.
-  build-depends:        some >= 1.0.4 && < 1.0.7
-
-  if impl(ghc >= 7.2)
-    ghc-options:        -trust base
+  build-depends:        base >=4.21 && <5
+                      , constraints-extras >=0.4.0.2 && <0.5
+                      , some >=1.1 && <1.2
+  ghc-options:        -trust base
