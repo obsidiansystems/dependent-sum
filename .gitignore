@@ -23,5 +23,5 @@ dist-newstyle
 *.hi
 *.chi
 *.chs.h
-
+.stack-work
 

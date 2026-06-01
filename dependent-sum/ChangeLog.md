@@ -1,5 +1,9 @@
 # Revision history for dependent-sum
 
+## 0.8.0.0 - 2026-xx-xx
+
+Upgrade to `some-1.1` and drop support for `GHC < 9.12`.
+
 ## 0.7.2.0 revision 2 - 2023-11-20
 
 Bump upper bound of `some` from `1.0.5` to `1.0.6`.
