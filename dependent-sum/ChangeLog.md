@@ -1,5 +1,11 @@
 # Revision history for dependent-sum
 
+## 0.8.0.0
+
+Move to `some` 1.1, which gives `GEq` and `GCompare` the superclasses `EqP` and
+`OrdP`. Those classes are re-exported from here, so the change is visible in
+this package's API and takes a major version.
+
 ## 0.7.2.0 revision 2 - 2023-11-20
 
 Bump upper bound of `some` from `1.0.5` to `1.0.6`.
